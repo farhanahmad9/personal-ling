@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { eq, and, desc } from "drizzle-orm";
-import { db, vocabularyTable } from "@workspace/db";
+import { db, vocabularyTable, phrasesTable } from "@workspace/db";
 import {
   ListVocabularyQueryParams,
   GetVocabularyStatsQueryParams,
@@ -128,23 +128,51 @@ router.post("/vocabulary/extract", async (req, res) => {
     return;
   }
 
-  const extractionPrompt = `You are a vocabulary extraction engine. Extract the most meaningful English words from this user's natural speech. Focus on content words (nouns, verbs, adjectives, adverbs) that reflect their personal life, routine, emotions, and interests. Exclude stopwords (the, is, and, a, etc) and filler words (um, like, you know).
+  const extractionPrompt = `You are a bilingual vocabulary and phrase extraction engine for a Chinese language learning app.
 
-For each word, provide:
-- word: the base form of the word
-- frequency: estimated frequency in the text (1-10)
-- context: a short phrase showing how they used it
-- tier: 1 for top-100-frequency words they use often, 2 for medium, 3 for rare/specialized
+Analyze the user's English speech and extract:
+1. SINGLE CONTENT WORDS: nouns, verbs, adjectives, adverbs that reflect their personal life, routine, and interests.
+2. NATURAL MULTI-WORD PHRASES (2-6 words): collocations, habitual expressions, and phrases the user uses (e.g., "morning routine", "go to the canteen", "on the way to school", "take a shower").
 
-Also provide Chinese translation (zh) and pinyin pronunciation.
+PRIORITY: Prefer meaningful natural phrases over isolated single words. Extract up to 40 items total. Exclude stopwords and filler words.
 
-Return a JSON array of up to 50 words:
-[{"word": "coffee", "frequency": 3, "context": "I drink coffee every morning", "tier": 2, "zh": "咖啡", "pinyin": "kā fēi"}]
+For EACH item provide:
+- word: the single word in base form, OR the natural multi-word phrase as commonly spoken
+- frequency: estimated usage count in this text (1-10)
+- context: a short example sentence showing usage
+- tier: 1 for high-frequency everyday words/phrases, 2 for common but specific, 3 for rare/specialized
+- zh: NATURAL native Mandarin Chinese translation — NOT literal. Use proper collocations:
+  * "take a shower" → "洗澡" (NOT "做淋浴")
+  * "go to school" → "上学" (NOT "去学校")
+  * "take the subway" → "坐地铁"
+  * "morning routine" → "晨间习惯"
+  * "canteen" → "食堂"
+  * "latte" → "拿铁"
+  Always choose the most natural, commonly-used Chinese equivalent.
+- pinyin: correct Hanyu Pinyin with tone marks for the zh translation
+- hsk: estimated HSK level 1-6 (1=absolute beginner, 2=elementary, 3=intermediate, 4=upper-intermediate, 5=advanced, 6=mastery)
+
+Also detect up to 5 GRAMMAR PATTERNS the user repeatedly uses (sentence structures), e.g.:
+- "I go to ___" (used with school, work, canteen)
+- "After ___ I ___"
+- "I usually ___"
+- "Every morning I ___"
+
+Return a JSON object in EXACTLY this format:
+{
+  "vocabulary": [
+    {"word": "morning routine", "frequency": 3, "context": "I do my morning routine every day", "tier": 2, "zh": "晨间习惯", "pinyin": "chén jiān xí guàn", "hsk": 3},
+    {"word": "coffee", "frequency": 5, "context": "I drink coffee every morning", "tier": 1, "zh": "咖啡", "pinyin": "kā fēi", "hsk": 2}
+  ],
+  "patterns": [
+    {"pattern": "I go to ___", "zh": "我去___", "examples": ["I go to school", "I go to work"], "frequency": 3}
+  ]
+}
 
 User's speech:
 ${userText}
 
-Return ONLY the JSON array, no other text.`;
+Return ONLY the JSON object, no other text.`;
 
   try {
     const response = await openai.chat.completions.create({
@@ -153,35 +181,53 @@ Return ONLY the JSON array, no other text.`;
       messages: [{ role: "user", content: extractionPrompt }],
     });
 
-    const content = response.choices[0]?.message?.content ?? "[]";
-    let extractedWords: Array<{
-      word: string;
-      frequency: number;
-      context: string;
-      tier: number;
-      zh: string;
-      pinyin: string;
-    }> = [];
+    const content = response.choices[0]?.message?.content ?? "{}";
+    let result: {
+      vocabulary?: Array<{
+        word: string;
+        frequency: number;
+        context: string;
+        tier: number;
+        zh: string;
+        pinyin: string;
+        hsk?: number;
+      }>;
+      patterns?: Array<{
+        pattern: string;
+        zh: string;
+        examples: string[];
+        frequency: number;
+      }>;
+    } = {};
 
     try {
-      const jsonMatch = content.match(/\[[\s\S]*\]/);
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
-        extractedWords = JSON.parse(jsonMatch[0]);
+        result = JSON.parse(jsonMatch[0]);
       }
     } catch {
-      extractedWords = [];
+      result = {};
     }
+
+    const extractedWords = result.vocabulary ?? [];
+    const extractedPatterns = result.patterns ?? [];
+    const { randomUUID } = await import("node:crypto");
 
     let newCount = 0;
     for (const w of extractedWords) {
       if (!w.word || typeof w.word !== "string") continue;
-      const wordLower = w.word.toLowerCase().trim();
-      if (!wordLower) continue;
+      const wordKey = w.word.toLowerCase().trim();
+      if (!wordKey) continue;
+
+      const contextJson = JSON.stringify({
+        text: w.context ?? "",
+        hsk: w.hsk ?? null,
+      });
 
       const existing = await db
         .select()
         .from(vocabularyTable)
-        .where(and(eq(vocabularyTable.userId, userId), eq(vocabularyTable.word, wordLower)));
+        .where(and(eq(vocabularyTable.userId, userId), eq(vocabularyTable.word, wordKey)));
 
       if (existing.length > 0) {
         await db
@@ -189,16 +235,16 @@ Return ONLY the JSON array, no other text.`;
           .set({
             frequency: (existing[0].frequency ?? 1) + (w.frequency ?? 1),
             score: (existing[0].score ?? 0) + (w.frequency ?? 1) * 2,
+            context: contextJson,
           })
           .where(eq(vocabularyTable.id, existing[0].id));
       } else {
-        const { randomUUID } = await import("node:crypto");
         await db.insert(vocabularyTable).values({
           id: randomUUID(),
           userId,
-          word: wordLower,
+          word: wordKey,
           frequency: w.frequency ?? 1,
-          context: w.context ?? null,
+          context: contextJson,
           tier: w.tier ?? 3,
           status: "not_learned",
           score: (w.frequency ?? 1) * 2,
@@ -206,6 +252,32 @@ Return ONLY the JSON array, no other text.`;
           pinyinPronunciation: w.pinyin ?? null,
         });
         newCount++;
+      }
+    }
+
+    for (const p of extractedPatterns) {
+      if (!p.pattern || typeof p.pattern !== "string") continue;
+      const patternKey = p.pattern.trim();
+      if (!patternKey) continue;
+
+      const existing = await db
+        .select()
+        .from(phrasesTable)
+        .where(and(eq(phrasesTable.userId, userId), eq(phrasesTable.pattern, patternKey)));
+
+      if (existing.length > 0) {
+        await db
+          .update(phrasesTable)
+          .set({ frequency: (existing[0].frequency ?? 1) + (p.frequency ?? 1) })
+          .where(eq(phrasesTable.id, existing[0].id));
+      } else {
+        await db.insert(phrasesTable).values({
+          id: randomUUID(),
+          userId,
+          phrase: JSON.stringify({ zh: p.zh, examples: p.examples }),
+          pattern: patternKey,
+          frequency: p.frequency ?? 1,
+        });
       }
     }
 

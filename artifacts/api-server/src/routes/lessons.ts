@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { eq, desc } from "drizzle-orm";
-import { db, vocabularyTable, lessonsTable } from "@workspace/db";
+import { db, vocabularyTable, lessonsTable, phrasesTable } from "@workspace/db";
 import { ListLessonsQueryParams, GenerateLessonBody, GetLessonParams } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { randomUUID } from "node:crypto";
@@ -50,35 +50,76 @@ router.post("/lessons/generate", async (req, res) => {
     return;
   }
 
+  const grammarPatterns = await db
+    .select()
+    .from(phrasesTable)
+    .where(eq(phrasesTable.userId, userId))
+    .orderBy(desc(phrasesTable.frequency))
+    .limit(5);
+
   const wordList = vocabWords
     .slice(0, 20)
-    .map((w) => `${w.word}${w.chineseTranslation ? ` (${w.chineseTranslation})` : ""}`)
+    .map((w) => {
+      let contextHsk = "";
+      try {
+        const ctx = w.context ? JSON.parse(w.context) : {};
+        if (ctx.hsk) contextHsk = ` [HSK${ctx.hsk}]`;
+      } catch { /* ignore */ }
+      return `${w.word}${w.chineseTranslation ? ` (${w.chineseTranslation})` : ""}${contextHsk}`;
+    })
     .join(", ");
 
-  const generationPrompt = `You are a personalized Chinese language teacher. Generate a lesson based on these English words that the learner uses in their daily life: ${wordList}
+  const patternsSection = grammarPatterns.length > 0
+    ? `\nThe learner also uses these sentence patterns repeatedly:\n${grammarPatterns
+        .map((p) => {
+          let phraseMeta = { zh: "", examples: [] as string[] };
+          try { phraseMeta = JSON.parse(p.phrase); } catch { /* ignore */ }
+          return `- "${p.pattern}" → Chinese: "${phraseMeta.zh || "?"}" (used ${p.frequency} times)`;
+        })
+        .join("\n")}`
+    : "";
 
-Create a natural, personalized lesson with:
-- 8-12 vocabulary pairs using ONLY words from the list above
-- 4-6 sentences using these words in real-life context (the kind of sentences this person would actually say)
-- 4 multiple-choice quiz questions
+  const generationPrompt = `You are a personalized Chinese language teacher for an English-speaking learner.
 
-Return ONLY valid JSON in this exact format:
+Generate a natural, personalized lesson based on these words and phrases from the learner's actual conversations:
+${wordList}${patternsSection}
+
+Create a lesson that feels personal and relevant, with:
+- 8-12 vocabulary pairs using words/phrases from the list above (prefer phrases where possible)
+- 4-6 sentences that this person would ACTUALLY say in real life using their vocabulary
+- 4 multiple-choice quiz questions${grammarPatterns.length > 0 ? `
+- 2-3 grammar pattern entries showing how their repeated sentence structures translate to Chinese` : ""}
+
+IMPORTANT: All Chinese translations must be NATURAL native Mandarin — use proper collocations, not literal word-for-word translations.
+
+Return ONLY valid JSON in this EXACT format:
 {
   "title": "Lesson title based on the theme of the words",
   "words": [
-    {"en": "coffee", "zh": "咖啡", "pinyin": "kā fēi"}
+    {"en": "morning routine", "zh": "晨间习惯", "pinyin": "chén jiān xí guàn"}
   ],
   "sentences": [
-    "I drink coffee every morning → 我每天早上喝咖啡"
+    "I do my morning routine every day → 我每天都有晨间习惯"
   ],
   "quiz": [
     {
       "type": "mcq",
-      "question": "What is 'coffee' in Chinese?",
-      "options": ["咖啡", "茶", "水", "果汁"],
-      "answer": "咖啡"
+      "question": "What is 'morning routine' in Chinese?",
+      "options": ["晨间习惯", "早餐时间", "上班路上", "睡前仪式"],
+      "answer": "晨间习惯"
     }
-  ]
+  ]${grammarPatterns.length > 0 ? `,
+  "grammarPatterns": [
+    {
+      "pattern": "I go to ___",
+      "zh": "我去___",
+      "pinyin": "wǒ qù___",
+      "examples": [
+        {"en": "I go to school", "zh": "我去上学", "pinyin": "wǒ qù shàng xué"},
+        {"en": "I go to the canteen", "zh": "我去食堂", "pinyin": "wǒ qù shí táng"}
+      ]
+    }
+  ]` : ""}
 }`;
 
   const response = await openai.chat.completions.create({
@@ -93,6 +134,12 @@ Return ONLY valid JSON in this exact format:
     words?: { en: string; zh: string; pinyin?: string }[];
     sentences?: string[];
     quiz?: { type: string; question: string; options: string[]; answer: string }[];
+    grammarPatterns?: {
+      pattern: string;
+      zh: string;
+      pinyin?: string;
+      examples?: { en: string; zh: string; pinyin?: string }[];
+    }[];
   } = {};
 
   try {
@@ -137,7 +184,17 @@ router.get("/lessons/:id", async (req, res) => {
     res.status(404).json({ error: "Lesson not found" });
     return;
   }
-  let content = { words: [], sentences: [], quiz: [] };
+  let content: {
+    words: { en: string; zh: string; pinyin?: string }[];
+    sentences: string[];
+    quiz: { type: string; question: string; options: string[]; answer: string }[];
+    grammarPatterns?: {
+      pattern: string;
+      zh: string;
+      pinyin?: string;
+      examples?: { en: string; zh: string; pinyin?: string }[];
+    }[];
+  } = { words: [], sentences: [], quiz: [] };
   try {
     content = JSON.parse(lesson.lessonJson);
   } catch {
