@@ -1,0 +1,269 @@
+🧾 PRODUCT REQUIREMENTS DOCUMENT (PRD)
+Project: PersonaLingua AI – Personal Vocabulary Language Engine
+1. 🌍 PRODUCT VISION
+
+Build an AI-powered language learning web application that does NOT use generic curriculum.
+
+Instead, it:
+
+extracts a user’s personal English vocabulary (400–1000 core words target) through natural conversation and voice, then generates a fully personalized Chinese learning system based on that vocabulary.
+
+The system must behave like:
+
+“an AI that studies YOU first, then teaches you Chinese based on your real life.”
+
+2. 🧠 CORE SYSTEM FLOW (NON-NEGOTIABLE)
+Step 1: Onboarding Conversation (CRITICAL)
+
+User enters chat → AI begins casual English conversation.
+
+No forms. No questionnaires.
+
+AI must:
+
+ask lifestyle questions naturally
+simulate friendly chat
+extract vocabulary silently in background
+
+Example flow:
+
+“What did you do today?”
+“What do you usually eat?”
+“How do you feel during work?”
+Step 2: Multi-Modal Input
+
+System must support:
+
+A. Text chat (mandatory)
+B. Voice input (speech-to-text via Whisper API)
+C. Optional audio upload
+
+All inputs feed same vocabulary extraction engine.
+
+Step 3: Vocabulary Fingerprint Creation
+
+System builds:
+
+PERSONAL VOCABULARY PROFILE (target 400–1000 words per user)
+
+This is the core dataset of the product.
+
+Step 4: Curriculum Generator
+
+Uses vocabulary fingerprint to create:
+
+personalized Chinese vocabulary list
+sentence generation using user’s real-life context
+adaptive difficulty progression
+Step 5: Learning Mode
+chat becomes hybrid English/Chinese
+quizzes begin after onboarding completion
+spaced repetition system activates
+3. 🧠 ONBOARDING CHAT SCRIPT (VERY IMPORTANT)
+DESIGN PRINCIPLE:
+
+Chat must feel casual, NOT like data collection.
+
+PHASE 1: Warm Start (no extraction pressure)
+
+AI:
+
+“Hey 👋 what’s up? How was your day?”
+
+Goal:
+
+establish natural tone
+PHASE 2: Lifestyle Mapping (hidden extraction begins)
+
+AI asks:
+
+“What do you usually do in a normal day?”
+“What kind of work or study do you do?”
+“What do you usually eat or drink?”
+“What do you do when you're tired?”
+PHASE 3: Emotional & Social Language
+“What do you say when you’re stressed?”
+“Do you have any words you always use with friends?”
+“Any slang or phrases you use often?”
+PHASE 4: Deep Personal Vocabulary Capture
+
+AI subtly repeats:
+
+“Can you tell me more about that?”
+“How would you say that in your own words?”
+
+This forces:
+
+natural repetition of core vocabulary
+IMPORTANT RULE:
+
+Never ask more than 1 structured question at a time.
+
+4. 🧠 VOCABULARY EXTRACTION ALGORITHM (CORE ENGINE)
+INPUT:
+
+User chat + voice transcript
+
+STEP 1: Tokenization
+
+Split text into:
+
+words
+phrases
+repeated expressions
+STEP 2: FILTERING RULES
+
+Remove:
+
+stopwords (the, is, and)
+filler words (um, like, you know)
+system noise
+STEP 3: FREQUENCY SCORING
+
+For each word:
+
+score = (frequency_count * 2) + context_weight + repetition_bonus
+STEP 4: CONTEXT WEIGHTING
+
+Boost score if word appears in:
+
+daily routine → +3
+emotion → +4
+work/study → +3
+repeated across sessions → +5
+STEP 5: CORE VOCABULARY SELECTION
+
+Select:
+
+top 400–1000 words per user
+
+Split:
+
+Tier 1 (Top 100 most frequent)
+Tier 2 (next 200–300)
+Tier 3 (remaining long-tail vocab)
+STEP 6: PHRASE DETECTION
+
+Detect:
+
+repeated sentence patterns
+collocations
+
+Example:
+“I go to work”
+“I go home”
+→ pattern: “I go to ___”
+
+Store as reusable learning templates.
+
+5. 🧱 DATABASE SCHEMA (PRODUCTION-READY)
+
+Use SQLite (MVP) but structured for scaling.
+
+USERS TABLE
+id TEXT PRIMARY KEY
+created_at TIMESTAMP
+language_target TEXT DEFAULT 'Chinese'
+VOCABULARY TABLE
+id TEXT PRIMARY KEY
+user_id TEXT
+
+word TEXT
+frequency INTEGER
+context TEXT
+tier INTEGER
+
+status TEXT
+-- not_learned | learning | mastered
+
+score FLOAT
+PHRASES TABLE
+id TEXT PRIMARY KEY
+user_id TEXT
+
+phrase TEXT
+pattern TEXT
+frequency INTEGER
+CHAT HISTORY TABLE
+id TEXT PRIMARY KEY
+user_id TEXT
+
+message TEXT
+role TEXT
+timestamp TIMESTAMP
+LESSONS TABLE
+id TEXT PRIMARY KEY
+user_id TEXT
+
+lesson_json TEXT
+created_at TIMESTAMP
+QUIZ RESULTS TABLE
+id TEXT PRIMARY KEY
+user_id TEXT
+
+question TEXT
+answer TEXT
+correct BOOLEAN
+timestamp TIMESTAMP
+6. 📚 LESSON GENERATION RULES
+
+Each lesson must:
+
+use only user-known vocabulary + 10–30% new Chinese words
+include real-life sentence generation
+avoid generic textbook content
+
+Example structure:
+
+{
+  "words": [
+    {"en": "tired", "zh": "累"},
+    {"en": "work", "zh": "工作"}
+  ],
+  "sentences": [
+    "I am tired after work → 我下班后很累"
+  ],
+  "quiz": [
+    {
+      "type": "mcq",
+      "question": "What is 'tired' in Chinese?",
+      "options": ["累", "吃", "喝"],
+      "answer": "累"
+    }
+  ]
+}
+7. 💬 CHAT BEHAVIOR AFTER ONBOARDING
+
+AI must:
+
+gradually introduce Chinese words
+maintain 70% comprehension level
+fallback to English when needed
+reinforce vocabulary naturally in conversation
+8. ⚙️ TECH STACK (REQUIRED)
+Frontend: React (chat UI)
+Backend: FastAPI (Python preferred)
+DB: SQLite (structured schema above)
+AI: OpenAI GPT API
+Speech: Whisper API (optional but supported)
+9. 🎯 MVP SUCCESS CRITERIA
+
+System is successful if:
+
+builds 400–1000 word personal vocab per user
+generates personalized Chinese lessons
+adapts chat dynamically
+improves recall through quizzes
+supports text + voice input pipeline
+10. 🚨 NON-NEGOTIABLE DESIGN RULES
+No static curriculum
+No fixed lessons
+No generic vocabulary lists
+Everything must be personalized from user data
+💡 FINAL PRODUCT DEFINITION
+
+This is NOT a language app.
+
+This is:
+
+“A personal language model built from your daily speech, used to teach you Chinese efficiently.”

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "PersonaLingua AI"
+version = "1.0.0"
+id = "artifacts/personalingua"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19440
+
+[services.development]
+run = "pnpm --filter @workspace/personalingua run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/personalingua", "run", "build" ]
+publicDir = "artifacts/personalingua/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19440"
+BASE_PATH = "/"
