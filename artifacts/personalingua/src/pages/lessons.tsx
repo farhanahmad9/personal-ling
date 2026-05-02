@@ -69,7 +69,7 @@ export default function LessonsPage() {
               You need at least 20 words in your vocabulary to generate a personalized lesson. You currently have {vocabCount} words. Head back to the chat to learn more!
             </p>
             <div className="mt-6">
-              <Link href="/">
+              <Link href="/app">
                 <Button variant="outline" className="gap-2">
                   Go to Chat <ArrowRight className="w-4 h-4" />
                 </Button>
@@ -96,7 +96,7 @@ export default function LessonsPage() {
               </div>
             </CardContent>
             <CardFooter className="pt-0">
-              <Link href={`/lessons/${lesson.id}`} className="w-full">
+              <Link href={`/app/lessons/${lesson.id}`} className="w-full">
                 <Button className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors gap-2" variant="outline">
                   Start Lesson <ArrowRight className="w-4 h-4 opacity-70 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
                 </Button>

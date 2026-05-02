@@ -67,7 +67,7 @@ export default function LessonDetailPage() {
 
   return (
     <div className="p-8 max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500 pb-24">
-      <Button variant="ghost" onClick={() => setLocation("/lessons")} className="mb-4 gap-2">
+      <Button variant="ghost" onClick={() => setLocation("/app/lessons")} className="mb-4 gap-2">
         <ArrowLeft className="w-4 h-4" /> Back to Lessons
       </Button>
 

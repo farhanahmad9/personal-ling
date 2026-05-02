@@ -231,7 +231,7 @@ export default function ChatPage() {
             </div>
           </div>
           {canGenerateLesson && (
-            <Button onClick={() => setLocation("/lessons")} size="sm" className="gap-2">
+            <Button onClick={() => setLocation("/app/lessons")} size="sm" className="gap-2">
               <Sparkles className="w-4 h-4" />
               Generate Lesson
             </Button>

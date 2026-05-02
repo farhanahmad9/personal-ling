@@ -6,10 +6,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
 
   const navItems = [
-    { href: "/", label: "Chat", icon: MessageSquare },
-    { href: "/vocab", label: "Vocabulary", icon: BookOpen },
-    { href: "/lessons", label: "Lessons", icon: GraduationCap },
-    { href: "/progress", label: "Progress", icon: TrendingUp },
+    { href: "/app", label: "Chat", icon: MessageSquare },
+    { href: "/app/vocab", label: "Vocabulary", icon: BookOpen },
+    { href: "/app/lessons", label: "Lessons", icon: GraduationCap },
+    { href: "/app/progress", label: "Progress", icon: TrendingUp },
   ];
 
   return (
@@ -17,17 +17,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Sidebar */}
       <aside className="w-64 border-r border-border bg-sidebar flex-shrink-0 flex flex-col">
         <div className="p-6">
-          <h1 className="text-xl font-serif font-bold text-primary tracking-tight">
-            PersonaLingua
-          </h1>
-          <p className="text-xs text-muted-foreground mt-1 tracking-wide">
-            Your Personal Lexicon
-          </p>
+          <Link href="/">
+            <div className="cursor-pointer group">
+              <h1 className="text-xl font-serif font-bold text-primary tracking-tight group-hover:opacity-80 transition-opacity">
+                PersonaLingua
+              </h1>
+              <p className="text-xs text-muted-foreground mt-1 tracking-wide">
+                Your Personal Lexicon
+              </p>
+            </div>
+          </Link>
         </div>
 
         <nav className="flex-1 px-4 space-y-2 overflow-y-auto">
           {navItems.map((item) => {
-            const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
+            // Precise active state matching for nested routes too
+            const isActive = location === item.href || (item.href !== "/app" && location.startsWith(item.href));
             const Icon = item.icon;
             
             return (
@@ -47,6 +52,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
+
+        <div className="p-4 border-t border-border">
+          <Link href="/">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer px-2 py-1">
+              <span>←</span> Back to home
+            </div>
+          </Link>
+        </div>
       </aside>
 
       {/* Main Content */}
