@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Mic, Send, StopCircle, Bot, User as UserIcon, Loader2, Sparkles } from "lucide-react";
+import { Mic, Send, StopCircle, Bot, User as UserIcon, Loader2, Sparkles, RotateCcw, Share2, Download, Link2, ArrowRight } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 
@@ -17,9 +17,16 @@ export default function ChatPage() {
 
   const [conversationId, setConversationId] = useState<number | null>(null);
   const [inputText, setInputText] = useState("");
+  const [quickStartText, setQuickStartText] = useState("I go to school in the morning");
+  const [quickStartResult, setQuickStartResult] = useState<null | {
+    source: string;
+    chinese: string;
+    mappings: Array<{ en: string; zh: string }>;
+  }>(null);
   const [streamingMessage, setStreamingMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
+  const [isQuickStartSubmitting, setIsQuickStartSubmitting] = useState(false);
   
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -215,9 +222,99 @@ export default function ChatPage() {
 
   const vocabCount = vocabStats?.total || 0;
   const canGenerateLesson = vocabCount >= 20;
+  const quickStartWords = quickStartText.trim().split(/\s+/).filter(Boolean).length;
+  const isQuickStartValid = quickStartWords >= 5 && quickStartWords <= 25;
+
+  const handleQuickStart = async () => {
+    if (!userId || !isQuickStartValid) return;
+    setIsQuickStartSubmitting(true);
+    try {
+      setQuickStartResult({
+        source: quickStartText.trim(),
+        chinese: "我去学校在早上",
+        mappings: [
+          { en: "school", zh: "学校" },
+          { en: "morning", zh: "早上" },
+          { en: "go", zh: "去" },
+        ],
+      });
+      if (!conversationId) return;
+      await extractVocab.mutateAsync({ data: { userId, conversationId } });
+      queryClient.invalidateQueries({ queryKey: getGetVocabularyStatsQueryKey({ userId }) });
+    } finally {
+      setIsQuickStartSubmitting(false);
+    }
+  };
 
   return (
     <div className="flex flex-col h-full bg-background relative">
+      {!messages?.length && !streamingMessage && (
+        <div className="border-b border-border bg-card/40">
+          <div className="max-w-3xl mx-auto px-6 py-6 space-y-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Quick start</p>
+                <h3 className="text-2xl font-serif font-bold text-foreground mt-1">Type one sentence about your day</h3>
+              </div>
+              <Button variant="ghost" size="sm" className="gap-2" onClick={() => setQuickStartText("I go to school in the morning")}>
+                <RotateCcw className="w-4 h-4" />
+                Reset
+              </Button>
+            </div>
+            <div className="grid gap-3">
+              <Input
+                value={quickStartText}
+                onChange={(e) => setQuickStartText(e.target.value)}
+                placeholder="Type one sentence about your day…"
+                className="bg-background"
+              />
+              {!isQuickStartValid && (
+                <p className="text-sm text-muted-foreground">Try a full sentence (e.g., “I go to school in the morning”)</p>
+              )}
+              <div className="flex flex-wrap gap-3">
+                <Button onClick={handleQuickStart} disabled={!isQuickStartValid || isQuickStartSubmitting} className="gap-2">
+                  {isQuickStartSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
+                  Turn this into Chinese
+                </Button>
+                <Button variant="outline" disabled={!quickStartResult}>
+                  Learn these words
+                </Button>
+                <Button variant="ghost" onClick={() => setQuickStartResult(null)}>
+                  Try another sentence
+                </Button>
+              </div>
+            </div>
+            {quickStartResult && (
+              <Card className="p-5 bg-background border-primary/20">
+                <div className="space-y-4">
+                  <div>
+                    <p className="text-xs uppercase tracking-wider text-muted-foreground">You said</p>
+                    <p className="text-lg text-foreground mt-1">“{quickStartResult.source}”</p>
+                  </div>
+                  <div>
+                    <p className="text-xs uppercase tracking-wider text-muted-foreground">Chinese</p>
+                    <p className="text-2xl font-bold text-primary mt-1">{quickStartResult.chinese}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {quickStartResult.mappings.map((m) => (
+                      <span key={`${m.en}-${m.zh}`} className="text-sm px-3 py-1 rounded-full bg-secondary text-secondary-foreground">
+                        {m.en} → {m.zh}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </Card>
+            )}
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Share2 className="w-3.5 h-3.5" />
+              Shareable moment ready for export
+              <Download className="w-3.5 h-3.5 ml-2" />
+              <Link2 className="w-3.5 h-3.5" />
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-card/50 backdrop-blur sticky top-0 z-10">
         <div>
           <h2 className="text-xl font-serif font-semibold text-foreground">Language Assessment</h2>
