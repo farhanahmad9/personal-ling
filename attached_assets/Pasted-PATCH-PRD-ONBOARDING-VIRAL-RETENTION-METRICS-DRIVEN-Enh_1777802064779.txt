@@ -1,0 +1,165 @@
+PATCH PRD — ONBOARDING + VIRAL + RETENTION (METRICS-DRIVEN)
+
+Enhance the existing PersonaLingua AI system with onboarding, sharing, and retention improvements.
+
+⚠️ This is a PATCH upgrade.
+Do NOT modify:
+
+routing
+backend architecture
+database schema
+API structure
+
+Only extend UI + reuse existing logic.
+
+🎯 PRIMARY OBJECTIVES (MEASURABLE)
+
+Implement features that achieve:
+
+Time-to-Value (TTV): < 10 seconds
+First-session engagement: ≥ 2 interactions
+Daily return likelihood: increase via streak + recall
+Shareable moment creation: 1 exportable result per session
+🔥 1. QUICK START ONBOARDING (TTV SYSTEM)
+Goal:
+
+User sees personalized Chinese output within 10 seconds
+
+UI REQUIREMENTS
+A. Quick Start Input
+
+Display BEFORE chat:
+
+Input box
+placeholder:
+“Type one sentence about your day…”
+CTA button:
+“Turn this into Chinese”
+B. Submission Constraints
+Minimum input length: 5 words
+Max length: 25 words
+If invalid → show hint:
+“Try a full sentence (e.g., ‘I go to school in the morning’)”
+C. Instant Result Card
+
+Display within < 1.5 seconds:
+
+You said:
+“I go to school and drink tea”
+
+Chinese:
+我去学校喝茶
+
+D. Word Mapping Layer
+
+Extract and highlight:
+
+2–5 key mappings
+Example:
+school → 学校
+tea → 茶
+E. Micro CTA
+
+Display immediately:
+
+“Learn these words”
+“Try another sentence”
+SYSTEM INTEGRATION
+Use EXISTING vocabulary extraction API
+Trigger extraction on submit
+Store results normally
+SUCCESS CONDITIONS
+≥ 90% of users see result without error
+≥ 60% click at least one CTA
+🚀 2. VIRAL SHARE SYSTEM (SESSION OUTPUT ENGINE)
+Goal:
+
+Generate 1 shareable artifact per session
+
+SHARE CARD FORMAT
+
+“You said:
+I go to school and drink tea
+
+Chinese:
+我去学校喝茶”
+
+FEATURES
+A. Download Image
+Generate PNG (min 800x800)
+Clean typography
+White or dark neutral background
+B. Copy Caption
+
+Clipboard text:
+
+“I used an AI that learns how I speak and turned this into Chinese:
+‘I go to school and drink tea’ → 我去学校喝茶”
+
+C. Optional animation (only if trivial)
+fade-in Chinese line
+duration: 2–3 sec
+USAGE TARGET
+≥ 20% users click share button
+≥ 5% export/download
+CONSTRAINTS
+No API integration (TikTok, IG, etc.)
+Client-side only
+🔁 3. RETENTION SYSTEM (HABIT LOOP)
+Goal:
+
+Encourage daily 5–10 minute usage
+
+A. DAILY STREAK
+
+Display:
+
+“Day X 🔥”
+
+Rules:
+
+increment if:
+≥ 1 chat message OR
+≥ 1 lesson completed
+reset after 48h inactivity
+B. DAILY MICRO-GOAL
+
+Display:
+
+“Today: Learn 5 words from your life”
+
+Rules:
+
+mark complete after:
+5 words viewed OR
+1 lesson finished
+C. SESSION RECALL
+
+On return:
+
+“Yesterday you learned:
+tea (茶), school (学校)
+Continue?”
+
+D. PROGRESS FEEDBACK
+
+After lesson:
+
+“You can now express 3–5 real-life sentences in Chinese”
+
+E. CHAT RECALL PROMPTS
+
+Inject every 3–5 messages:
+
+“You said ‘go to school’ — how do you say it in Chinese?”
+
+SUCCESS METRICS
+≥ 30% users return next day
+≥ 2 interactions per session
+avg session time: 5–10 minutes
+🧠 UX PRINCIPLES (MANDATORY)
+Time to first output < 10 sec
+No blocking flows
+No forced onboarding
+Immediate feedback always
+Keep cognitive load LOW
