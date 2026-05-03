@@ -1,9 +1,11 @@
 import { Link, useLocation } from "wouter";
-import { MessageSquare, BookOpen, GraduationCap, TrendingUp } from "lucide-react";
+import { MessageSquare, BookOpen, GraduationCap, TrendingUp, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useStreak } from "@/hooks/use-streak";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const { streak, goalProgress, goalComplete } = useStreak();
 
   const navItems = [
     { href: "/app", label: "Chat", icon: MessageSquare },
@@ -29,12 +31,43 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </Link>
         </div>
 
+        {/* Streak + Daily Goal widget */}
+        <div className="mx-4 mb-4 rounded-xl border border-border/60 bg-card p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="text-base" role="img" aria-label="fire">🔥</span>
+              <span className="text-sm font-bold text-foreground">
+                Day {streak > 0 ? streak : "—"}
+              </span>
+            </div>
+            {goalComplete && (
+              <div className="flex items-center gap-1 text-[11px] font-medium text-green-600">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Done!
+              </div>
+            )}
+          </div>
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[11px] text-muted-foreground font-medium">Today: Learn 5 words</span>
+              <span className="text-[11px] font-semibold text-primary">{goalProgress}%</span>
+            </div>
+            <div className="w-full h-1.5 bg-secondary rounded-full overflow-hidden">
+              <div
+                className={cn(
+                  "h-full rounded-full transition-all duration-500",
+                  goalComplete ? "bg-green-500" : "bg-primary"
+                )}
+                style={{ width: `${goalProgress}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
         <nav className="flex-1 px-4 space-y-2 overflow-y-auto">
           {navItems.map((item) => {
-            // Precise active state matching for nested routes too
             const isActive = location === item.href || (item.href !== "/app" && location.startsWith(item.href));
             const Icon = item.icon;
-            
             return (
               <Link key={item.href} href={item.href}>
                 <div
