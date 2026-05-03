@@ -123,7 +123,7 @@ export default function ChatPage() {
       queryClient.invalidateQueries({ queryKey: getListOpenaiMessagesQueryKey(conversationId) });
       extractVocab.mutate({ data: { userId, conversationId } }, {
         onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: ["/api/vocabulary/stats"] });
+          queryClient.invalidateQueries({ queryKey: getGetVocabularyStatsQueryKey({ userId }) });
         }
       });
       
@@ -224,11 +224,12 @@ export default function ChatPage() {
           <p className="text-sm text-muted-foreground">Chat to extract your vocabulary</p>
         </div>
         <div className="flex items-center gap-4">
-          <div className="flex flex-col items-end">
-            <span className="text-sm font-medium text-primary">{vocabCount} Words Learned</span>
-            <div className="w-32 h-1.5 bg-secondary rounded-full mt-1 overflow-hidden">
+          <div className="flex flex-col items-end gap-1">
+            <span className="text-sm font-medium text-primary">{vocabCount} Words Extracted</span>
+            <div className="w-32 h-1.5 bg-secondary rounded-full overflow-hidden">
               <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (vocabCount / 20) * 100)}%` }} />
             </div>
+            <span className="text-[10px] text-muted-foreground/70">From your conversations</span>
           </div>
           {canGenerateLesson && (
             <Button onClick={() => setLocation("/app/lessons")} size="sm" className="gap-2">

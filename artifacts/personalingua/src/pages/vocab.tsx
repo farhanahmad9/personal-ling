@@ -63,7 +63,12 @@ function VocabCard({ word, onUpdate, isPending }: { word: VocabItem; onUpdate: (
               <p className="text-sm text-muted-foreground">{word.pinyinPronunciation}</p>
             )}
             {contextText && (
-              <p className="text-xs text-muted-foreground/80 mt-2 italic leading-snug">"{contextText}"</p>
+              <div className="mt-2 space-y-0.5">
+                <p className="text-[10px] text-muted-foreground/50 uppercase tracking-wider font-medium">
+                  {phrase ? "Your pattern detected" : "From your conversation"}
+                </p>
+                <p className="text-xs text-muted-foreground/80 italic leading-snug">"{contextText}"</p>
+              </div>
             )}
           </div>
           <div className="flex flex-col items-end gap-1.5 shrink-0">
@@ -154,7 +159,7 @@ export default function VocabPage() {
     <div className="p-8 max-w-5xl mx-auto space-y-8 animate-in fade-in duration-500">
       <div>
         <h1 className="text-3xl font-serif font-bold text-foreground">My Vocabulary</h1>
-        <p className="text-muted-foreground mt-2 text-lg">Your personalized lexicon extracted from our conversations.</p>
+        <p className="text-muted-foreground mt-2 text-lg">Your personal lexicon — words and phrases extracted from your own conversations.</p>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

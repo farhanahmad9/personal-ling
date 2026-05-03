@@ -48,7 +48,7 @@ export default function LessonsPage() {
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-3xl font-serif font-bold text-foreground">My Lessons</h1>
-          <p className="text-muted-foreground mt-2 text-lg">Curated curriculum built from your personal vocabulary.</p>
+          <p className="text-muted-foreground mt-2 text-lg">Each lesson is built entirely from your own words and phrases.</p>
         </div>
         <Button 
           onClick={handleGenerateLesson} 
@@ -89,11 +89,12 @@ export default function LessonsPage() {
                 {format(new Date(lesson.createdAt), "MMM d, yyyy")}
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-2">
               <div className="flex items-center gap-2 text-sm font-medium text-primary bg-primary/10 w-fit px-3 py-1 rounded-md">
                 <BookOpen className="w-4 h-4" />
                 {lesson.wordCount} Words
               </div>
+              <p className="text-[11px] text-muted-foreground/60 font-medium uppercase tracking-wider">Based on your vocabulary</p>
             </CardContent>
             <CardFooter className="pt-0">
               <Link href={`/app/lessons/${lesson.id}`} className="w-full">
