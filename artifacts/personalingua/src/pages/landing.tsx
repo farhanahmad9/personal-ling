@@ -50,9 +50,6 @@ function useIntersectionCounter(end: number, duration: number = 2000) {
 }
 
 export default function LandingPage() {
-  const wordsExtracted = useIntersectionCounter(1000);
-  const learners = useIntersectionCounter(50000);
-
   return (
     <div className="min-h-screen bg-background font-sans selection:bg-primary/20 overflow-x-hidden">
       {/* Sticky Header */}
@@ -97,7 +94,7 @@ export default function LandingPage() {
                 The Language Engine That Studies <span className="text-primary italic">You</span> First
               </h1>
               <p className="text-lg lg:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto lg:mx-0 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-200 leading-relaxed">
-                PersonaLingua learns your English vocabulary through real conversation, then builds a personalized Chinese curriculum from the words you actually use. Not textbooks. Not flashcards. You.
+                Most apps teach the same words to everyone. PersonaLingua learns how YOU speak first — then builds your Chinese from your real life.
               </p>
               <div className="flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start animate-in fade-in slide-in-from-bottom-7 duration-700 delay-300">
                 <Link href="/app">
@@ -138,26 +135,38 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Example Block */}
+      <section className="pb-20">
+        <div className="container mx-auto px-4">
+          <div className="max-w-2xl mx-auto rounded-2xl border border-primary/15 bg-card p-6 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Personalized example</p>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="rounded-xl bg-secondary/40 p-4">
+                <p className="text-sm font-medium text-muted-foreground mb-2">You say</p>
+                <p className="text-lg text-foreground">“I go to the canteen and eat jiaozi”</p>
+              </div>
+              <div className="rounded-xl bg-primary/5 p-4 border border-primary/10">
+                <p className="text-sm font-medium text-muted-foreground mb-2">We teach</p>
+                <p className="text-lg text-primary font-semibold">我去食堂吃饺子</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Trust Bar */}
       <section className="py-12 bg-secondary/30 border-y border-border/50">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            <div ref={wordsExtracted.ref}>
-              <h3 className="text-4xl font-serif font-bold text-foreground mb-2">{wordsExtracted.count}M+</h3>
-              <p className="text-sm text-muted-foreground font-medium uppercase tracking-wider">Words Extracted</p>
-            </div>
-            <div ref={learners.ref}>
-              <h3 className="text-4xl font-serif font-bold text-foreground mb-2">{learners.count.toLocaleString()}+</h3>
-              <p className="text-sm text-muted-foreground font-medium uppercase tracking-wider">Learners Worldwide</p>
-            </div>
-            <div>
-              <h3 className="text-4xl font-serif font-bold text-foreground mb-2">4.9 / 5</h3>
-              <p className="text-sm text-muted-foreground font-medium uppercase tracking-wider">Average Rating</p>
-            </div>
-            <div>
-              <h3 className="text-4xl font-serif font-bold text-foreground mb-2">98%</h3>
-              <p className="text-sm text-muted-foreground font-medium uppercase tracking-wider">Personalization</p>
-            </div>
+          <div className="flex flex-wrap justify-center gap-3 text-center">
+            {[
+              "Built with advanced AI personalization",
+              "Designed for real-life language use",
+              "Continuously adapts to your vocabulary",
+            ].map((item) => (
+              <div key={item} className="px-4 py-2 rounded-full bg-background border border-border text-sm text-muted-foreground">
+                {item}
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -167,7 +176,7 @@ export default function LandingPage() {
         <div className="container mx-auto px-4">
           <div className="text-center max-w-3xl mx-auto mb-16 lg:mb-24">
             <h2 className="text-3xl lg:text-5xl font-serif font-bold text-foreground mb-6">How PersonaLingua Works</h2>
-            <p className="text-lg text-muted-foreground">A radical new approach to language learning. We don't give you a textbook. We turn your life into one.</p>
+            <p className="text-lg text-muted-foreground">Talk naturally. We extract your real vocabulary. Learn Chinese built from your life.</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-12 relative">
@@ -177,22 +186,22 @@ export default function LandingPage() {
             {[
               {
                 icon: MessageSquare,
-                title: "Chat Naturally",
-                desc: "Have a real conversation with our AI. Talk about your day, your work, your hobbies. No tests. No pressure."
+                title: "Talk naturally",
+                desc: "Have a real conversation with our AI about your day, work, and habits."
               },
               {
                 icon: BrainCircuit,
-                title: "We Study You",
-                desc: "Our engine extracts your unique vocabulary fingerprint — the words you actually use — and builds your personal lexicon."
+                title: "We extract your real vocabulary",
+                desc: "We learn the words and phrases you actually use, then organize them for study."
               },
               {
                 icon: GraduationCap,
-                title: "Learn YOUR Words in Chinese",
-                desc: "Get personalized lessons built exclusively from your vocabulary. Every word you see, you already know in English."
+                title: "Learn Chinese built from your life",
+                desc: "Get lessons shaped by your own vocabulary and daily patterns."
               }
             ].map((step, i) => (
               <div key={i} className="relative z-10 flex flex-col items-center text-center">
-                <div className="w-24 h-24 bg-background rounded-2xl border-2 border-primary/20 flex items-center justify-center mb-6 shadow-xl shadow-primary/5 text-primary rotate-3 hover:rotate-0 transition-transform">
+                <div className="w-24 h-24 bg-background rounded-2xl border-2 border-primary/20 flex items-center justify-center mb-6 shadow-lg shadow-primary/5 text-primary">
                   <step.icon className="w-10 h-10" />
                 </div>
                 <div className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary text-primary-foreground font-bold text-sm mb-4">
@@ -221,7 +230,7 @@ export default function LandingPage() {
               { icon: BrainCircuit, title: "Instant Chinese + Pinyin", desc: "Every word gets its Chinese translation and pronunciation automatically." },
               { icon: GraduationCap, title: "Progress Tracking", desc: "Watch your mastery grow lesson by lesson." }
             ].map((feature, i) => (
-              <Card key={i} className="group hover:-translate-y-1 hover:border-primary/50 transition-all duration-300 bg-background/50 backdrop-blur">
+              <Card key={i} className="group hover:border-primary/50 transition-colors duration-200 bg-background/50 backdrop-blur">
                 <CardContent className="p-6">
                   <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center text-primary mb-4 group-hover:scale-110 transition-transform">
                     <feature.icon className="w-6 h-6" />
@@ -242,19 +251,19 @@ export default function LandingPage() {
           <div className="grid md:grid-cols-3 gap-8">
             {[
               {
-                text: "After 3 weeks, I realized I was learning the Chinese words for things I talk about every day — coffee, commute, my cat. It clicked instantly.",
+                text: "It actually used words I say daily. That surprised me.",
                 name: "Sarah K.",
-                role: "Product Manager"
+                role: "Learner"
               },
               {
-                text: "I tried Duolingo for 2 years. PersonaLingua got me to hold a basic conversation in 6 weeks. The personalization is real.",
+                text: "Feels like the app understands me.",
                 name: "James L.",
-                role: "Software Engineer"
+                role: "Learner"
               },
               {
-                text: "The vocabulary fingerprint feature is genius. It knows I talk a lot about cooking and fitness, so my lessons are full of those words.",
+                text: "It keeps picking up the phrases I actually use.",
                 name: "Mei W.",
-                role: "Chef"
+                role: "Learner"
               }
             ].map((t, i) => (
               <Card key={i} className="bg-card border-border shadow-sm">
@@ -277,13 +286,11 @@ export default function LandingPage() {
       {/* Trust Badges */}
       <section className="py-12 border-t border-border bg-background">
         <div className="container mx-auto px-4">
-          <div className="flex flex-wrap justify-center gap-4 lg:gap-8 opacity-70 grayscale hover:grayscale-0 transition-all duration-500">
+          <div className="flex flex-wrap justify-center gap-4 lg:gap-8 opacity-80 transition-opacity duration-300">
             {[
-              { icon: ShieldCheck, text: "SOC 2 Certified" },
-              { icon: Lock, text: "GDPR Compliant" },
-              { icon: Key, text: "256-bit Encryption" },
-              { icon: Building, text: "Trusted by Fortune 500" },
-              { icon: Activity, text: "99.9% Uptime" }
+              { icon: ShieldCheck, text: "Built with advanced AI personalization" },
+              { icon: Lock, text: "Designed for real-life language use" },
+              { icon: Key, text: "Continuously adapts to your vocabulary" },
             ].map((badge, i) => (
               <div key={i} className="flex items-center gap-2 px-4 py-2 bg-secondary rounded-full text-sm font-medium text-secondary-foreground">
                 <badge.icon className="w-4 h-4" />
@@ -298,7 +305,7 @@ export default function LandingPage() {
       <section className="py-24 lg:py-32 bg-foreground text-background">
         <div className="container mx-auto px-4 text-center max-w-3xl">
           <h2 className="text-4xl lg:text-5xl font-serif font-bold mb-6">Ready to learn the language your way?</h2>
-          <p className="text-xl text-background/80 mb-10">Join 50,000+ learners who chose personalization over generic curricula.</p>
+          <p className="text-xl text-background/80 mb-10">Built to learn the way you really speak.</p>
           <Link href="/app">
             <Button size="lg" variant="default" className="text-lg h-14 px-10 bg-primary text-primary-foreground hover:bg-primary/90 mb-4">
               Start for Free
